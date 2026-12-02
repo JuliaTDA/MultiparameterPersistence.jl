@@ -30,6 +30,32 @@ four isolated vertices; at `(0,2)` there are five. At `(1,0)` the square is
 connected with one loop. At `(√2,0)` the triangles fill the loop. At scale 6
 all five points are connected when level 2 admits them.
 
+```@example function_rips
+using CairoMakie
+
+fig = Figure(size=(770, 325), fontsize=16)
+for (column, (title, surface, maximum_count, color)) in enumerate((
+    ("H₀ · components", H0, 5, "#594099"), ("H₁ · loops", H1, 1, "#127a6d"),
+))
+    ax = Axis(fig[1, column]; title, xlabel="Sampled Rips scale",
+        ylabel=column == 1 ? "Maximum vertex value" : "",
+        xticks=(1:4, ["0", "1", "√2", "6"]), yticks=(1:2, ["0", "2"]))
+    heatmap!(ax, 1:4, 1:2, surface.values; colormap=["#f0edf6", color],
+        colorrange=(0, maximum_count))
+    for j in 1:2, i in 1:4
+        count = surface.values[i, j]
+        text!(ax, i, j; text=string(count), align=(:center, :center), fontsize=22,
+            color=count >= 0.7maximum_count ? :white : "#271b38")
+    end
+    hidespines!(ax)
+end
+fig
+```
+
+*Read both panels at the same grade. At distance 1, raising the level admits
+the distant point and adds a component, while leaving the square's loop
+intact. The tiles show sampled grades and are spaced evenly for comparison.*
+
 `bifiltration` accepts a vector of equally sized coordinate vectors or a matrix
 with **points in columns**. Distances are Euclidean and the scale is the actual
 edge-length threshold, with no factor of two. Negative function levels are
