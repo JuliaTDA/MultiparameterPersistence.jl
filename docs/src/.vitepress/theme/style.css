@@ -17,10 +17,6 @@
   --vp-code-block-bg: #f5f2f8;
   --vp-nav-height: 68px;
   --vp-sidebar-width: 276px;
-  --jtd-green: #277345;
-  --jtd-green-soft: #e8f1eb;
-  --jtd-red: #98463c;
-  --jtd-red-soft: #f6ebe7;
   --jtd-code-border: #e7dfee;
   --jtd-focus: #7853ad;
 }
@@ -39,10 +35,6 @@
   --vp-c-brand-3: #583681;
   --vp-c-brand-soft: #b898ec23;
   --vp-code-block-bg: #231d30;
-  --jtd-green: #a6d5ae;
-  --jtd-green-soft: #232f29;
-  --jtd-red: #e2a59a;
-  --jtd-red-soft: #382624;
   --jtd-code-border: #3a3047;
   --jtd-focus: #c7a7f4;
 }
@@ -136,13 +128,21 @@
   padding-inline: clamp(24px, 5vw, 60px);
 }
 
-.jtd-examples .vp-doc > div > p:first-of-type {
-  max-width: 54ch;
-  color: var(--vp-c-text-2);
-  font-size: 1.2rem;
-}
-
 .vp-doc .docstring h2,
 .vp-doc .docstring h3 {
   font-family: var(--vp-font-family-base);
+}
+
+@media (max-width: 767px) {
+  .VPNavBar .container > .title { flex-shrink: 1; min-width: 0; }
+  .VPNavBar .container > .content { flex-shrink: 0; }
+  .VPNavBarTitle .title { font-size: 1.03rem; }
+  .VPNavBarTitle .logo { flex-shrink: 0; }
+
+  .VPNavBarTitle .title > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
