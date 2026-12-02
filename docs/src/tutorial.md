@@ -132,8 +132,8 @@ tetrahedron_layout = [(0., 0., 0.), (1., 0., 0.), (0.5, sqrt(3)/2, 0.),
     (0.5, sqrt(3)/6, sqrt(2/3))]
 comparison = Figure(size=(760, 330), fontsize=17)
 for (column, (complex, heading)) in enumerate((
-    (F, "Four faces enclose a cavity"),
-    (fuller, "A tetrahedron fills the cavity"),
+    (F, "Tetrahedral shell"),
+    (fuller, "Solid tetrahedron"),
 ))
     ax = Axis3(comparison[1, column]; title=heading, aspect=:data, azimuth=3π/2,
         elevation=0.32, perspectiveness=0.20, protrusions=12)
