@@ -1,1 +1,3 @@
-var DOC_VERSIONS = ["dev"];
+var DOC_VERSIONS = [
+  "dev",
+];
