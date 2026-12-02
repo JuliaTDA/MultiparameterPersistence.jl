@@ -1,5 +1,19 @@
 # Limits and reproducibility
 
+When evaluating several grids on the same complex, prepare the incidence
+data once. The preparation snapshots the grades and the face indices for
+one homological degree.
+
+```julia
+prepared = prepare_hilbert(F; dim=1)
+H = hilbert_function(prepared; scales=0.1:0.1:0.5, levels=[0.0, 0.5, 1.0])
+```
+
+The setup cost pays off most when many small grids share a complex. A large
+grid can spend most of its time reducing boundary columns after preparation.
+Run [the incidence benchmark](https://github.com/JuliaTDA/MultiparameterPersistence.jl/blob/main/benchmark/hilbert_incidence.jl)
+to compare the setup, retained memory and repeated evaluations in your environment.
+
 ```@meta
 CurrentModule = MultiparameterPersistence
 ```

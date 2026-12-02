@@ -1,6 +1,6 @@
 name = "MultiparameterPersistence"
 uuid = "7549c581-73e9-4ea7-bfa2-841382f003ce"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["G. Vituri and contributors"]
 
 [deps]

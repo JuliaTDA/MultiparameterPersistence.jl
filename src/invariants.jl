@@ -22,9 +22,20 @@ struct GridInvariant{T}
     end
 end
 
+function _largest_chain(F)
+    counts = zeros(Int, maximum(length, F.simplices; init=0))
+    for s in F.simplices
+        counts[length(s)] += 1
+    end
+    return maximum(counts; init=0)
+end
+
 function _computation_limits(F,grid_size,max_chain,max_workspace;retain_grid=false)
-    counts=[count(s -> length(s)==d,F.simplices) for d in unique(length.(F.simplices))]
-    largest=isempty(counts) ? 0 : maximum(counts)
+    return _check_computation_limits(_largest_chain(F), grid_size, max_chain, max_workspace;
+        retain_grid)
+end
+
+function _check_computation_limits(largest, grid_size, max_chain, max_workspace; retain_grid=false)
     max_chain>0 && max_workspace>0 || throw(ArgumentError("positive computation limits required"))
     largest<=max_chain || throw(ArgumentError("max_chain exceeded; truncate or reduce the complex"))
     big(largest)^2*(retain_grid ? grid_size : 1)<=max_workspace ||
@@ -71,8 +82,8 @@ function _component_incidence(F)
     return vertex_ids, edge_ids, endpoints
 end
 
-function _component_grid(F, scales, levels)
-    vertex_ids, edge_ids, endpoints = _component_incidence(F)
+function _hilbert_values(grades, scales, levels, incidence::Tuple)
+    vertex_ids, edge_ids, endpoints = incidence
     values = zeros(Int, length(scales), length(levels))
     parents = collect(eachindex(vertex_ids))
     sizes = similar(parents)
@@ -83,13 +94,13 @@ function _component_grid(F, scales, levels)
         vertex = edge = 1
         components = 0
         for (i, scale) in enumerate(scales)
-            while vertex <= length(vertex_ids) && F.grades[vertex_ids[vertex]][1] <= scale
-                components += F.grades[vertex_ids[vertex]][2] <= level
+            while vertex <= length(vertex_ids) && grades[vertex_ids[vertex]][1] <= scale
+                components += grades[vertex_ids[vertex]][2] <= level
                 vertex += 1
             end
-            while edge <= length(edge_ids) && F.grades[edge_ids[edge]][1] <= scale
+            while edge <= length(edge_ids) && grades[edge_ids[edge]][1] <= scale
                 u, v = endpoints[edge]
-                grade = F.grades[edge_ids[edge]]
+                grade = grades[edge_ids[edge]]
                 edge += 1
                 grade[2] <= level || continue
                 a, b = _component_root!(parents, u), _component_root!(parents, v)
@@ -126,13 +137,32 @@ function _raise_rank!(basis, support)
     return 0
 end
 
-function _boundary_rank_grid(F, scales, levels, dim)
-    lower = _scale_order(F, dim)
-    cells = _scale_order(F, dim + 1)
-    higher = _scale_order(F, dim + 2)
-    down = _boundary_supports(F, lower, cells)
-    up = _boundary_supports(F, cells, higher)
-    down_basis = Vector{Union{Nothing,BitSet}}(nothing, length(lower))
+struct _BoundaryIncidence
+    cells::Vector{Int}
+    higher::Vector{Int}
+    down::Vector{BitSet}
+    up::Vector{BitSet}
+    nlower::Int
+end
+
+function _hilbert_incidence(F::_ExplicitBifiltration, dim)
+    dim >= maximum(length, F.simplices; init=0) && return nothing
+    if F isa Bifiltration
+        dim == 0 && return _component_incidence(F)
+        layers = ntuple(k -> _scale_order(F, dim + k - 1), 3)
+    else
+        layers = ntuple(k -> findall(s -> length(s) == dim + k - 1, F.simplices), 3)
+    end
+    lower, cells, higher = layers
+    return _BoundaryIncidence(cells, higher, _boundary_supports(F, lower, cells),
+        _boundary_supports(F, cells, higher), length(lower))
+end
+
+_hilbert_values(grades, scales, levels, ::Nothing) = zeros(Int, length(scales), length(levels))
+
+function _hilbert_values(grades::Vector{_Bigrade}, scales, levels, incidence::_BoundaryIncidence)
+    (; cells, higher, down, up, nlower) = incidence
+    down_basis = Vector{Union{Nothing,BitSet}}(nothing, nlower)
     up_basis = Vector{Union{Nothing,BitSet}}(nothing, length(cells))
     values = zeros(Int, length(scales), length(levels))
     for (j, level) in enumerate(levels)
@@ -141,15 +171,15 @@ function _boundary_rank_grid(F, scales, levels, dim)
         c = h = 1
         active = rank_down = rank_up = 0
         for (i, scale) in enumerate(scales)
-            while c <= length(cells) && F.grades[cells[c]][1] <= scale
-                if F.grades[cells[c]][2] <= level
+            while c <= length(cells) && grades[cells[c]][1] <= scale
+                if grades[cells[c]][2] <= level
                     active += 1
                     rank_down += _raise_rank!(down_basis, down[c])
                 end
                 c += 1
             end
-            while h <= length(higher) && F.grades[higher[h]][1] <= scale
-                if F.grades[higher[h]][2] <= level
+            while h <= length(higher) && grades[higher[h]][1] <= scale
+                if grades[higher[h]][2] <= level
                     rank_up += _raise_rank!(up_basis, up[h])
                 end
                 h += 1
@@ -160,9 +190,35 @@ function _boundary_rank_grid(F, scales, levels, dim)
     return values
 end
 
+struct _PreparedHilbert{G,I,L}
+    grades::G
+    incidence::I
+    largest_chain::Int
+    limits::L
+end
+
+"""
+    prepare_hilbert(F; dim=0, max_chain=2048, max_workspace=100_000_000)
+
+Prepare a snapshot of the grades and incidence data needed to evaluate
+[`hilbert_function`](@ref) on several grids in homological degree `dim`.
+Pass the result to `hilbert_function(prepared; scales, levels)`. Each evaluation
+uses its own reduction workspace, so the same preparation can be reused
+across tasks. Prepare again after changing the source bifiltration.
+"""
+function prepare_hilbert(F::_ExplicitBifiltration; dim::Integer=0, max_chain=2048,
+        max_workspace=100_000_000)
+    dim >= 0 || throw(ArgumentError("dim must be nonnegative"))
+    largest = _largest_chain(F)
+    _check_computation_limits(largest, 1, max_chain, max_workspace)
+    return _PreparedHilbert(deepcopy(F.grades), _hilbert_incidence(F, dim), largest,
+        (; max_chain, max_workspace))
+end
+
 """
     hilbert_function(F; scales, levels, dim=0, max_grid=4096,
                      max_chain=2048, max_workspace=100_000_000)
+    hilbert_function(prepared; scales, levels, max_grid=4096)
 
 Exact dimensions of H`dim` at each grid grade over F₂. The complex must include
 dimension `dim+1` if deaths in that dimension are to be represented.
@@ -170,6 +226,8 @@ For each function level, the computation sweeps the scale axis using union-find
 in H₀ and incrementally reduced F₂ boundary columns in higher degrees.
 For a multicritical bifiltration, ranks are computed separately at each grade
 with activation defined by the union of a simplex's grade upsets.
+Use [`prepare_hilbert`](@ref) to reuse incidence data across grids. A prepared
+evaluation defaults to the chain and workspace limits used at preparation.
 
 Returns a [`GridInvariant`](@ref) whose entries are pointwise topological Betti
 counts, not free-resolution Betti numbers. Both axes must be finite, nonempty
@@ -178,12 +236,21 @@ the largest chain dimension; `max_workspace` guards its squared size. These
 limits are conservative dimension estimates, not measured byte allocations or
 runtime guarantees. See [`bigraded_betti`](@ref) for invariants using module maps.
 """
-function hilbert_function(F::Bifiltration; scales, levels, dim::Integer=0, max_grid=4096,
+function hilbert_function(F::_ExplicitBifiltration; scales, levels, dim::Integer=0, max_grid=4096,
         max_chain=2048,max_workspace=100_000_000)
     dim >= 0 || throw(ArgumentError("dim must be nonnegative"))
     x, y = _grid(scales, levels; max_grid=max_grid)
     _computation_limits(F,length(x)*length(y),max_chain,max_workspace)
-    values = dim == 0 ? _component_grid(F, x, y) : _boundary_rank_grid(F, x, y, dim)
+    values = _hilbert_values(F.grades, x, y, _hilbert_incidence(F, dim))
+    return GridInvariant(x, y, values)
+end
+
+function hilbert_function(prepared::_PreparedHilbert; scales, levels, max_grid=4096,
+        max_chain=prepared.limits.max_chain, max_workspace=prepared.limits.max_workspace)
+    x, y = _grid(scales, levels; max_grid)
+    _check_computation_limits(prepared.largest_chain, length(x) * length(y), max_chain,
+        max_workspace)
+    values = _hilbert_values(prepared.grades, x, y, prepared.incidence)
     return GridInvariant(x, y, values)
 end
 

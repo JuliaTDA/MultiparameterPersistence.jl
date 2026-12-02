@@ -7,6 +7,7 @@ using Tables
 using MiniQhull: delaunay
 
 export Bifiltration, bifiltration, GridInvariant, hilbert_function,
+    simplicial_cut, prepare_hilbert,
     euler_surface, bigraded_betti, SignedMeasure, signed_measure,
     MeasureVectorizer, measure_vectorizer_model,
     MulticriticalBifiltration, sublevel_flood, slice_barcode,
@@ -17,6 +18,7 @@ export Bifiltration, bifiltration, GridInvariant, hilbert_function,
 include("bifiltration.jl")
 include("slices.jl")
 include("multicritical.jl")
+include("simplicial_inspection.jl")
 include("sublevel_flood.jl")
 include("linear_algebra.jl")
 include("presentation_chain.jl")

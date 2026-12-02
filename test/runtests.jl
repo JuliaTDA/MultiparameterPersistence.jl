@@ -271,6 +271,7 @@ end
 end
 
 include("multicritical_flood.jl")
+include("simplicial_inspection.jl")
 include("presentation_chain.jl")
 include("presentation_matching.jl")
 include("presentation_zero.jl")

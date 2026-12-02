@@ -67,7 +67,7 @@ that axis accordingly.
 
 ```@example function_rips
 @assert length(F.simplices) == length(F.grades)
-length(F.simplices), collect(zip(F.simplices, F.grades))[1:5]
+F
 ```
 
 Vertex labels are one-based positive integers. A vertex has scale grade 0 and
@@ -76,6 +76,32 @@ endpoint value; higher simplices use their maximum pairwise distance and maximum
 vertex value. The constructor includes simplices through dimension
 `dim_max+1`: H₁ needs triangles for loop deaths, so `dim_max=1` constructs
 vertices, edges, and triangles.
+
+Change the scale and function level to inspect the corresponding subcomplex.
+At scale 1 the amber square is a representative of the surviving loop. Raise
+the scale to √2 to see the faces enter. At level 2, vertex 5 also enters.
+The drawing uses a schematic layout to keep the square legible.
+
+```@example function_rips
+using JSON # hide
+grade_cuts = [ # hide
+    [let C = simplicial_cut(F, (r, a)) # hide
+        (; layers=[[collect(s) for s in C if length(s) == d+1] for d in 0:2], # hide
+            h0=H0.values[i, j], h1=H1.values[i, j]) # hide
+     end for (j, a) in enumerate(grid.levels) # hide
+    ] # hide
+    for (i, r) in enumerate(grid.scales) # hide
+] # hide
+HTML("<div hidden id='function-rips-cuts' data-cuts='$(JSON.json(grade_cuts))'></div>") # hide
+```
+
+```@raw html
+<SimplicialCuts source="function-rips-cuts" />
+```
+
+`simplicial_cut(F, (scale, level))` returns all active simplices in the
+original vertex labels. In Julia, loading TDAplots adds
+`simplicial_plot(F, points; grade=(scale, level))` for drawing these cuts.
 
 This last detail matters for Euler surfaces. They describe the complex **actually
 constructed**, including the extra chain dimension, rather than a hypothetical
@@ -88,9 +114,43 @@ E = euler_surface(F; grid...)
 @assert E.values[3,1] == 2
 fuller = bifiltration(points, values; dim_max=2)
 @assert euler_surface(fuller; grid...).values[3,1] == 1
+square_cut = (scales=[sqrt(2)], levels=[0.])
+@assert only(hilbert_function(F; square_cut..., dim=2).values) == 1
+@assert only(hilbert_function(fuller; square_cut..., dim=2).values) == 0
 (Euler_of_triangle_complex=E.values[3,1],
  Euler_with_tetrahedra=euler_surface(fuller; grid...).values[3,1])
 ```
+
+The four square vertices can be placed at tetrahedron corners to see that
+cavity. This is a realization of their abstract incidence structure. Distances
+in the original data still determine the grades.
+
+```@example function_rips
+using TDAplots
+
+tetrahedron_layout = [(0., 0., 0.), (1., 0., 0.), (0.5, sqrt(3)/2, 0.),
+    (0.5, sqrt(3)/6, sqrt(2/3))]
+comparison = Figure(size=(760, 330), fontsize=17)
+for (column, (complex, heading)) in enumerate((
+    (F, "Four faces enclose a cavity"),
+    (fuller, "A tetrahedron fills the cavity"),
+))
+    ax = Axis3(comparison[1, column]; title=heading, aspect=:data, azimuth=3π/2,
+        elevation=0.32, perspectiveness=0.20, protrusions=12)
+    simplicial_plot!(ax, complex, tetrahedron_layout; grade=(sqrt(2), 0.),
+        vertex_labels=true, face_color=("#7867bb", 0.29))
+    hidedecorations!(ax)
+    hidespines!(ax)
+end
+Label(comparison[2, 1], "0 tetrahedra · H₂ = 1"; color="#51478a")
+Label(comparison[2, 2], "1 tetrahedron · H₂ = 0"; color="#187c70")
+comparison
+```
+
+With both parameter axes fixed, adding the 3-simplex changes `H₂` from one to
+zero and the Euler characteristic from two to one. See
+[more ways to draw complexes](https://juliatda.github.io/TDAplots.jl/dev/simplicial.html),
+including a triangulated torus.
 
 ## Read or export a grid as a table
 
