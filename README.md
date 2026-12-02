@@ -1,7 +1,7 @@
 # MultiparameterPersistence.jl
 
-Exact two-parameter persistence over F₂ for small simplicial complexes, bundled
-in `JuliaTDA.jl/lib`. Use it to understand a function-Rips bifiltration, check
+Exact two-parameter persistence over F₂ for small simplicial complexes in the
+[JuliaTDA](https://github.com/JuliaTDA) ecosystem. Use it to understand a function-Rips bifiltration, check
 small mathematical examples, and turn signed measures into shared numerical
 features. It is a dense reference implementation with explicit computation guards.
 
@@ -11,12 +11,12 @@ features. It is a dense reference implementation with explicit computation guard
 
 ## Install
 
-Use Julia ≥1.10. From an ecosystem workspace, install the subpackage by itself.
+Use Julia ≥1.10. Install from GitHub, or develop a local checkout with `Pkg.develop(path="MultiparameterPersistence.jl")`.
 
 ```julia
 using Pkg
 Pkg.activate("multiparameter-example")
-Pkg.develop(path="JuliaTDA.jl/lib/MultiparameterPersistence")
+Pkg.add(url="https://github.com/JuliaTDA/MultiparameterPersistence.jl")
 ```
 
 The [installation guide](docs/src/index.md#install-and-choose-a-small-example)
@@ -53,6 +53,9 @@ features in that dimension can die.
 
 ## Read the documentation
 
+The [documentation site](https://juliatda.github.io/MultiparameterPersistence.jl/dev/)
+contains runnable tutorials and the full API reference.
+
 - [Start here](docs/src/index.md): two parameters, package scope, and installation.
 - [Function-Rips tutorial](docs/src/tutorial.md): filter a remote point, inspect
   scales and levels, and read the returned tables.
@@ -80,21 +83,21 @@ arrays are not automatically stable ML features.
 
 ## Build the docs and run the tests
 
-Run `Pkg.test("MultiparameterPersistence")` in the standalone environment for
-the core suite. From the ecosystem workspace, use the local checkouts to build
-the documentation and run the slice extension tests.
+From the repository root, run the core suite and build the documentation.
+Use `julia docs/setup.jl --local` to develop sibling checkouts of TDARipserer and TDAPersistenceDiagrams.
 
 ```sh
-julia --project=JuliaTDA.jl/lib/MultiparameterPersistence/docs -e 'using Pkg; Pkg.develop([PackageSpec(path="TDAPersistenceDiagrams.jl"), PackageSpec(path="TDARipserer.jl"), PackageSpec(path="JuliaTDA.jl/lib/MultiparameterPersistence")]); Pkg.instantiate()'
-julia --project=JuliaTDA.jl/lib/MultiparameterPersistence/docs JuliaTDA.jl/lib/MultiparameterPersistence/docs/make.jl
-julia --project=JuliaTDA.jl/lib/MultiparameterPersistence/docs JuliaTDA.jl/lib/MultiparameterPersistence/test/slices_flood.jl
+julia --project -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+julia docs/setup.jl
+julia --project=docs docs/make.jl
+julia --project=docs test/slices_flood.jl
+python3 -m http.server --directory docs/build/1
 ```
 
-The build executes tutorial examples and creates `docs/build/index.html`; it does
-not deploy. `MLJModelInterface` is included in the documentation environment to
+The build executes tutorial examples and writes the local site to `docs/build/1`. `MLJModelInterface` is included in the documentation environment to
 execute the optional adapter tutorial, while it remains optional at runtime.
 CairoMakie renders figures in the docs environment. A full MLJBase example also lives in
-[`../../examples/p2/multiparameter.jl`](../../examples/p2/multiparameter.jl).
+[JuliaTDA’s worked MLJ example](https://github.com/JuliaTDA/JuliaTDA.jl/blob/main/examples/p2/multiparameter.jl).
 
 For mathematical background see [Lesnick's multiparameter notes](https://mlesnick.github.io/840_2022/Math840_Notes_22.pdf)
 and [Oudot and Scoccola on stability](https://arxiv.org/abs/2112.11901).

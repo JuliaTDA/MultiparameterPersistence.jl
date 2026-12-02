@@ -87,13 +87,13 @@ implementation; the package does not solve that scaling problem automatically.
 From the ecosystem workspace containing `JuliaTDA.jl`:
 
 ```sh
-julia --project=JuliaTDA.jl/lib/MultiparameterPersistence/docs -e 'using Pkg; Pkg.develop(path="JuliaTDA.jl/lib/MultiparameterPersistence"); Pkg.instantiate()'
-julia --project=JuliaTDA.jl/lib/MultiparameterPersistence/docs JuliaTDA.jl/lib/MultiparameterPersistence/docs/make.jl
-julia --project=JuliaTDA.jl/lib/MultiparameterPersistence -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+julia docs/setup.jl
+julia --project=docs docs/make.jl
+julia --project -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ```
 
-Open the package's `docs/build/index.html`. The build executes all tutorial
-examples and never deploys. To use a prepared environment elsewhere, invoke the
+Serve `docs/build/1` over HTTP to preview the site. The local build executes all tutorial
+examples. To use a prepared environment elsewhere, invoke the
 same `docs/make.jl` under that environment; it must provide the local package,
 Documenter, Tables, and MLJModelInterface.
 

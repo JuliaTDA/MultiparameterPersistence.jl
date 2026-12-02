@@ -43,5 +43,5 @@ MMI.input_scitype(::Type{SignedMeasureModel}) = Union{AbstractVector,MMI.Table}
 MMI.output_scitype(::Type{SignedMeasureModel}) = MMI.Table(MMI.Continuous)
 MMI.is_pure_julia(::Type{SignedMeasureModel}) = true
 MMI.metadata_pkg(SignedMeasureModel;name="MultiparameterPersistence",uuid="7549c581-73e9-4ea7-bfa2-841382f003ce",
-    url="https://github.com/JuliaTDA/JuliaTDA.jl/tree/main/lib/MultiparameterPersistence",license="MIT",julia=true,is_wrapper=false)
+    url="https://github.com/JuliaTDA/MultiparameterPersistence.jl",license="MIT",julia=true,is_wrapper=false)
 end

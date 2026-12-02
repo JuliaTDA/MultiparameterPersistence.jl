@@ -2,3 +2,6 @@ Manifest.toml
 docs/Manifest.toml
 docs/build/
 docs/site/
+
+# VitePress dependencies
+docs/node_modules/

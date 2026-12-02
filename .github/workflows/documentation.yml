@@ -1,0 +1,32 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - name: Set up documentation dependencies
+        run: julia --startup-file=no docs/setup.jl
+      - name: Check the slice and flood extension
+        run: julia --startup-file=no --project=docs test/slices_flood.jl
+      - name: Build documentation
+        env:
+          JULIATDA_DOCS_DEPLOY: 'true'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: julia --startup-file=no --project=docs docs/make.jl

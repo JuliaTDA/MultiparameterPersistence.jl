@@ -78,7 +78,7 @@ against RIVET and against a slice of the official implementation.
 Run from the umbrella checkout after resolving the ecosystem.
 
 ```sh
-julia --project=. lib/MultiparameterPersistence/benchmark/sublevel_flood.jl
+julia --project=. benchmark/sublevel_flood.jl
 ```
 
 The benchmark holds four landmarks and the H₁ query line fixed. It measures

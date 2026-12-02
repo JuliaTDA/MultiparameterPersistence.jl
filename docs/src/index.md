@@ -1,4 +1,11 @@
-# MultiparameterPersistence.jl
+```@raw html
+---
+layout: home
+title: "MultiparameterPersistence.jl"
+description: "Build finite bifiltrations and compute exact homology, Hilbert functions, Euler surfaces and slice barcodes in Julia."
+landing: {"heading": "Follow topology along two parameters", "summary": "Build finite bifiltrations and compute exact homology, Hilbert functions, Euler surfaces and slice barcodes in Julia.", "actions": [{"text": "Start the guide", "link": "/tutorial.html"}, {"text": "API reference", "link": "/api.html"}], "figure": {"text": "A loop needs the right distance and level", "link": "/examples/loop_window.html", "alt": "A square closes and fills as grades change, with a highlighted loop in the H1 grid."}, "guides": [{"text": "Read the invariants", "link": "/invariants.html", "detail": "Interpret Hilbert, Betti and Euler summaries on a finite grid."}, {"text": "Slices and image floods", "link": "/examples/slices_flood.html", "detail": "Follow a line through a bifiltration or inspect a multicritical image."}, {"text": "Signed measures and MLJ", "link": "/measures.html", "detail": "Use finite-grid summaries as features for learning."}]}
+---
+```
 
 ```@meta
 CurrentModule = MultiparameterPersistence
@@ -6,7 +13,6 @@ CurrentModule = MultiparameterPersistence
 
 **See a loop appear and fill at a fixed distance.** Follow two paths across the same bifiltration in [A loop needs the right distance and level](examples/loop_window.md).
 
-![A path closes into a square and is filled by adding a central point. The H1 grid highlights the grade with a loop.](assets/loop-window.png)
 
 A single Rips scale asks whether nearby points form connected pieces or holes.
 But scale alone cannot express “connect nearby points **while also excluding
@@ -48,7 +54,7 @@ Use Julia ≥1.10. Install the subpackage from a local checkout.
 ```julia
 using Pkg
 Pkg.activate("multiparameter-example")
-Pkg.develop(path="JuliaTDA.jl/lib/MultiparameterPersistence")
+Pkg.develop(path="MultiparameterPersistence.jl")
 ```
 
 You can also add the subpackage directly from GitHub.
@@ -56,8 +62,7 @@ You can also add the subpackage directly from GitHub.
 ```julia
 using Pkg
 Pkg.activate("multiparameter-example")
-Pkg.add(url="https://github.com/JuliaTDA/JuliaTDA.jl",
-        subdir="lib/MultiparameterPersistence")
+Pkg.add(url="https://github.com/JuliaTDA/MultiparameterPersistence.jl")
 ```
 
 Both installations support Function-Rips, Sublevel Flood and grid invariants.
